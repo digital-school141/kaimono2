@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マイ買い物メモ</title>
+    <!-- Web App 設定 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffdee9">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* パステルカラーテーマ定義 */
+        .theme-sakura {
+            --primary: #ffdee9;
+            --accent: #ff9a9e;
+        }
+
+        .theme-sky {
+            --primary: #e0f2f1;
+            --accent: #4db6ac;
+        }
+
+        .theme-grass {
+            --primary: #f0f4c3;
+            --accent: #8bc34a;
+        }
+
+        .theme-cream {
+            --primary: #fff9c4;
+            --accent: #fbc02d;
+        }
+
+        .theme-lavender {
+            --primary: #f3e5f5;
+            --accent: #9575cd;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--primary);
+            color: var(--text-color);
+            transition: background-color 0.5s ease;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .date-display {
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-icon.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .theme-menu-container {
+            position: relative;
+        }
+
+        .theme-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            gap: 10px;
+        }
+
+        .theme-menu.show {
+            display: flex;
+        }
+
+        .theme-menu button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-sakura {
+            background-color: #ff9a9e;
+        }
+
+        .btn-sky {
+            background-color: #4db6ac;
+        }
+
+        .btn-grass {
+            background-color: #8bc34a;
+        }
+
+        .btn-cream {
+            background-color: #fbc02d;
+        }
+
+        .btn-lavender {
+            background-color: #9575cd;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .app-container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .selection-area {
+                margin-bottom: 30px;
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .add-btn {
+            background: var(--card-bg);
+            border: 1px dashed #ccc;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .category-header {
+            padding: 15px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.03);
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .drag-handle {
+            display: none;
+            cursor: grab;
+            color: #999;
+            font-size: 1.2rem;
+            user-select: none;
+            padding: 5px;
+        }
+
+        .edit-mode .drag-handle {
+            display: inline-block;
+        }
+
+        .category-title-edit {
+            border: none;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: inherit;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 140px;
+        }
+
+        .item-edit-input {
+            border: none;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: inherit;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .edit-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .del-btn {
+            background: #ffecb3;
+            color: #f57f17;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-mode .del-btn {
+            display: flex;
+        }
+
+        .add-item-btn {
+            background: var(--card-bg);
+            border: 1px dashed #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .edit-mode .add-item-btn {
+            display: block;
+        }
+
+        /* ドラッグ中の視覚効果 */
+        .dragging {
+            opacity: 0.2;
+            transform: scale(0.95);
+        }
+
+        .category-card.drag-over {
+            border-top: 6px solid #007bff !important;
+            /* カテゴリの移動先 */
+            box-shadow: 0 -4px 10px rgba(0, 123, 255, 0.3);
+        }
+
+        /* 商品ドラッグ中はフォルダ側の線を隠す（混乱防止） */
+        .category-card.drag-over:has(.item-wrapper.drag-over) {
+            border-top: none !important;
+            box-shadow: none !important;
+        }
+
+        .item-wrapper.drag-over {
+            border-top: 6px solid #007bff !important;
+            /* 商品の移動先 */
+            background: rgba(0, 123, 255, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .item-wrapper.drag-over::before {
+            content: "ここに挿入";
+            position: absolute;
+            top: -20px;
+            right: 0;
+            font-size: 10px;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .category-card[draggable="true"] {
+            cursor: default;
+            /* ハンドルのみ掴めるようにする */
+        }
+
+        .item-wrapper {
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            padding: 5px;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .edit-mode .item-wrapper {
+            padding: 10px 5px;
+            /* 編集時は掴みやすく拡大 */
+            border: 1px dashed #eee;
+        }
+
+        .items-grid {
+            display: none;
+            padding: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .category-card.open .items-grid {
+            display: grid;
+        }
+
+        /* 編集モード時は商品を縦一列にして並べ替えやすくする */
+        .edit-mode .items-grid {
+            grid-template-columns: 1fr;
+            padding: 10px;
+        }
+
+        .edit-mode .item-wrapper {
+            padding: 12px 10px;
+            /* 掴みやすくするためにさらに拡大 */
+            border: 1px dashed #ddd;
+            background: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2px;
+        }
+
+        .item-btn {
+            padding: 10px 5px;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .item-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .item-btn.selected {
+            background: var(--accent) !important;
+            color: white !important;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        .shopping-list {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            min-height: 200px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .item-name {
+            font-weight: bold;
+            min-width: 80px;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+
+        .item-memo-input {
+            flex-grow: 1;
+            border: none;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+            background: transparent;
+            padding: 2px 4px;
+            font-size: 0.85rem;
+            color: #555;
+            min-width: 0;
+        }
+
+        .item-memo-input:focus {
+            outline: none;
+            border-bottom: 2px solid var(--accent);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .item-memo-input:placeholder-shown {
+            opacity: 0.4;
+        }
+
+        .shopping-item:last-child {
+            border-bottom: none;
+        }
+
+        .reference-link-area,
+        .general-memo-area {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .reference-link-area label,
+        .general-memo-area label {
+            font-weight: bold;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .url-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .url-entry {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .url-entry input {
+            flex-grow: 1;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .add-url-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .general-memo-area textarea {
+            min-height: 120px;
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .action-area {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-btn {
+            flex-grow: 1;
+            background-color: #00b900;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .clear-btn {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .count-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .count-display {
+            width: 24px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* モーダル */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 85%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .help-list {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .help-important {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="theme-sakura" onclick="closeThemeMenu(event)">
+    <div class="app-container">
+        <header>
+            <div class="header-main">
+                <h1>買い物メモ</h1>
+                <div id="current-date" class="date-display"></div>
+            </div>
+            <div class="header-controls">
+                <button class="btn-icon" onclick="openHelp()" title="操作説明">❓</button>
+                <button id="edit-mode-toggle" class="btn-icon" onclick="toggleEditMode()" title="編集モード">⚙️</button>
+                <div class="theme-menu-container">
+                    <button class="btn-icon" onclick="toggleThemeMenu(event)" title="テーマ変更">🎨</button>
+                    <div id="theme-menu" class="theme-menu">
+                        <button onclick="setTheme('sakura')" class="btn-sakura"></button>
+                        <button onclick="setTheme('sky')" class="btn-sky"></button>
+                        <button onclick="setTheme('grass')" class="btn-grass"></button>
+                        <button onclick="setTheme('cream')" class="btn-cream"></button>
+                        <button onclick="setTheme('lavender')" class="btn-lavender"></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="selection-area">
+                <div class="section-header">
+                    <h2>商品を選ぶ</h2>
+                    <button id="add-category-btn" class="add-btn" onclick="addCategory()"
+                        style="display: none;">＋カテゴリ追加</button>
+                </div>
+                <div id="category-container" class="category-list"></div>
+            </section>
+
+            <section class="shopping-list-area">
+                <div class="section-header">
+                    <h2>買い物リスト</h2>
+                    <button class="clear-btn" onclick="clearList()">一括削除</button>
+                </div>
+                <div id="shopping-list" class="shopping-list"></div>
+
+                <div class="reference-link-area">
+                    <label>🔗 商品URL（パッケージ確認用）</label>
+                    <div id="url-list-container" class="url-list-container"></div>
+                    <button class="add-url-btn" onclick="addUrlField()"
+                        style="margin-top: 10px; width: fit-content;">＋URLを追加</button>
+                </div>
+
+                <div class="general-memo-area">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                        <label for="general-memo" style="margin-bottom:0;">📝 全体メモ・献立など</label>
+                        <button class="clear-btn" style="padding:2px 8px; font-size:0.75rem;"
+                            onclick="clearGeneralMemo()">内容を全削除</button>
+                    </div>
+                    <textarea id="general-memo" placeholder="自由にメモを入力してください..." onchange="saveGeneralMemo()"></textarea>
+                </div>
+
+                <div class="action-area">
+                    <button class="share-btn" onclick="shareList()">
+                        <span>LINE等へ送信</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ヘルプモーダル -->
+    <div id="help-modal" class="modal-overlay" onclick="closeHelp()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeHelp()">&times;</span>
+            <h2 style="margin-top:0;">📖 買い物メモの使い方</h2>
+            <ul class="help-list">
+                <li><strong>商品追加</strong>: 左側の項目を選ぶと右のリストに入ります。</li>
+                <li><strong>編集モード（⚙️）</strong>: カテゴリや商品の並べ替え、名前の変更、削除ができます。</li>
+                <li><strong>並べ替えのコツ</strong>:
+                    移動したい項目の「⠿」を掴み、入れたい項目の**真上**に重ねてください。**青い線と「ここに挿入」**という文字が出たところで離すと、その位置に移動します。</li>
+            </ul>
+            <div class="help-important">
+                <h3>💡 スマホで便利に使うには</h3>
+                <p>ファイルをダウンロードし、<strong>Chromeブラウザで開いてから</strong>「ホーム画面に追加」してください。アプリとして快適に動きます。</p>
+            </div>
+            <div style="margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+                <p style="font-size:0.8rem; color:#999;">古い商品リストが残っている場合は：</p>
+                <button class="clear-btn" style="width:100%; padding:12px;"
+                    onclick="resetToDefaults()">アプリを初期状態にリセットする</button>
+                <p style="font-size:0.7rem; color:#cc7a00; margin-top:5px;">※自分で追加した項目もすべて消えますのでご注意ください。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let masterData = JSON.parse(localStorage.getItem('masterData')) || [
+            { id: 'veggies', name: '青果エリア', items: ['りんご', 'バナナ', 'いちご', 'ブルーベリー', 'アボカド', 'ブロッコリー', 'ほうれん草', 'レタス', 'キャベツ', 'かぼちゃ', 'ピーマン', '長ねぎ', '白菜', 'トマト', 'にんじん', 'じゃがいも', '玉ねぎ', 'もやし', '豆腐'] },
+            { id: 'fish', name: '魚エリア', items: ['しゃけ', 'さば', 'ぶり', 'かつお', 'あじ', 'いわし', 'ちくわ', 'しらす', 'めかぶ', '納豆', 'ラーメン', 'うどん', '焼きそば'] },
+            { id: 'seasoning', name: '調味料エリア', items: ['醤油', '味噌', '塩', '砂糖', '白だし', 'めんつゆ', '油', 'オリーブオイル', 'マヨネーズ', 'ケチャップ', 'パスタ', 'パスタソース', 'ツナ缶', 'さば缶', 'カレー', 'シチュー', '麻婆豆腐', 'お好みソース', 'お好み焼き粉'] },
+            { id: 'meat', name: '肉エリア', items: ['豚こま', '豚ロース', '豚バラ', '牛こま', '鳥もも', '鳥むね', '合挽き肉', '牛ミンチ', 'ベーコン', '生ハム', 'ミロ', 'トマトジュース', 'ジャム', 'ピーナッツバター', 'お茶っ葉', '紅茶'] },
+            { id: 'dairy', name: '乳製品エリア', items: ['牛乳', 'ヨーグルト', '惣菜', 'スティックパン', '食パン', 'バター', '生クリーム', 'スライスチーズ', 'ベビーチーズ', 'ピザチーズ'] },
+            { id: 'last', name: '最後', items: ['米', 'もち', 'アイス', '冷凍からあげ'] }
+        ];
+
+        let shoppingList = JSON.parse(localStorage.getItem('shoppingList')) || [];
+        let referenceUrls = JSON.parse(localStorage.getItem('referenceUrls')) || [];
+        let editMode = false;
+        let openCategoryIds = [];
+
+        function saveAll() {
+            localStorage.setItem('masterData', JSON.stringify(masterData));
+            localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+        }
+
+        function saveUrls() {
+            const inputs = document.querySelectorAll('.url-input');
+            referenceUrls = Array.from(inputs).map(input => input.value).filter(val => val.trim() !== "");
+            localStorage.setItem('referenceUrls', JSON.stringify(referenceUrls));
+        }
+
+        function addUrlField(value = "") {
+            const container = document.getElementById('url-list-container');
+            const div = document.createElement('div');
+            div.className = 'url-entry';
+            div.innerHTML = `
+                <input type="url" class="url-input" placeholder="https://..." value="${value}" onchange="saveUrls()">
+                <button class="remove-url-btn" onclick="removeUrlField(this)">×</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeUrlField(btn) {
+            btn.parentElement.remove();
+            saveUrls();
+        }
+
+        function loadReferenceUrls() {
+            const container = document.getElementById('url-list-container');
+            container.innerHTML = "";
+            if (referenceUrls.length === 0) addUrlField();
+            else referenceUrls.forEach(url => addUrlField(url));
+        }
+
+        function saveGeneralMemo() {
+            localStorage.setItem('generalMemo', document.getElementById('general-memo').value);
+        }
+
+        function clearGeneralMemo() {
+            if (confirm("全体メモの内容をすべて削除しますか？")) {
+                document.getElementById('general-memo').value = '';
+                saveGeneralMemo();
+            }
+        }
+
+        function loadGeneralMemo() {
+            document.getElementById('general-memo').value = localStorage.getItem('generalMemo') || '';
+        }
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            localStorage.setItem('selectedTheme', theme);
+        }
+
+        function toggleThemeMenu(e) { e.stopPropagation(); document.getElementById('theme-menu').classList.toggle('show'); }
+        function closeThemeMenu() { document.getElementById('theme-menu').classList.remove('show'); }
+        function openHelp() { document.getElementById('help-modal').classList.add('show'); }
+        function closeHelp() { document.getElementById('help-modal').classList.remove('show'); }
+
+        function toggleEditMode() {
+            editMode = !editMode;
+            document.getElementById('edit-mode-toggle').classList.toggle('active');
+            document.getElementById('add-category-btn').style.display = editMode ? 'block' : 'none';
+            document.getElementById('category-container').classList.toggle('edit-mode', editMode);
+            renderCategories();
+        }
+
+        function init() {
+            updateDate();
+            loadGeneralMemo();
+            loadReferenceUrls();
+            const savedTheme = localStorage.getItem('selectedTheme') || 'sakura';
+            setTheme(savedTheme);
+            renderCategories();
+            renderShoppingList();
+        }
+
+        function updateDate() {
+            const str = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+            document.getElementById('current-date').textContent = str;
+            return str;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-container');
+            container.innerHTML = masterData.map((cat, idx) => {
+                const isOpen = openCategoryIds.includes(String(cat.id));
+                return `
+                <div class="category-card ${isOpen ? 'open' : ''}" id="cat-${cat.id}" 
+                     draggable="${editMode}" ondragstart="onDragStart(event, 'category', ${idx})"
+                     ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'category', ${idx})">
+                    <div class="category-header" onclick="toggleCategory('${cat.id}')">
+                        <div class="category-title">
+                            <span class="drag-handle">⠿</span>
+                            ${editMode ?
+                        `<input type="text" class="category-title-edit" value="${cat.name}" onchange="updateCategoryName('${cat.id}', this.value)" onclick="event.stopPropagation()">` :
+                        `<span>${cat.name}</span>`
+                    }
+                            <div style="flex-grow: 1; height: 30px;" onclick="/* 間を触っても開閉 */"></div>
+                        </div>
+                        <div class="edit-controls">
+                            <button class="del-btn" onclick="event.stopPropagation(); deleteCategory('${cat.id}')">×</button>
+                            ${!editMode ? `<span class="icon">${isOpen ? '▲' : '▼'}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="items-grid">
+                        ${cat.items.map((item, itemIdx) => `
+                            <div class="item-wrapper" id="item-${cat.id}-${itemIdx}" 
+                                 data-cat-idx="${idx}"
+                                 draggable="${editMode}" ondragstart="onDragStart(event, 'item', ${idx}, ${itemIdx})"
+                                 ondragover="onDragOver(event)" ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'item', ${idx}, ${itemIdx})">
+                                ${editMode ?
+                            `<div style="display:flex; align-items:center; gap:5px;">
+                                        <span class="drag-handle" style="font-size:1rem;">⠿</span>
+                                        <input type="text" class="item-edit-input" value="${item}" onchange="updateItemName('${cat.id}', ${itemIdx}, this.value)">
+                                        <button class="del-btn" onclick="deleteItem('${cat.id}', '${item}')">×</button>
+                                     </div>` :
+                            `<button class="item-btn ${shoppingList.find(si => si.name === item) ? 'selected' : ''}" onclick="addItem('${item}')">${item}</button>`
+                        }
+                            </div>
+                        `).join('')}
+                        <button class="add-item-btn" onclick="addItemToCategory('${cat.id}')">＋商品を追加</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        let dragSource = null;
+        function onDragStart(e, type, catIdx, itemIdx = null) {
+            e.stopPropagation(); // 親（フォルダ）へのイベント伝達を止める
+
+            // ハンドル以外を掴んだ場合はドラッグを無効化（編集ミス防止）
+            if (!e.target.closest('.drag-handle')) {
+                // e.preventDefault(); // ここはブラウザの挙動に合わせて調整が必要
+            }
+
+            dragSource = { type, catIdx, itemIdx };
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function onDragEnter(e) {
+            e.preventDefault();
+            const target = e.currentTarget;
+            if (!dragSource) return;
+
+            // 商品移動中に商品の上に来た場合、フォルダへの伝達を止めてフォルダ側のガイドを消す
+            if (dragSource.type === 'item' && target.classList.contains('item-wrapper')) {
+                e.stopPropagation();
+            }
+
+            // カテゴリの並べ替え：カテゴリカードのみに線を出す
+            if (dragSource.type === 'category' && target.classList.contains('category-card')) {
+                target.classList.add('drag-over');
+            }
+            // 商品の並べ替え：同じカテゴリ内の商品のみに線を出す
+            else if (dragSource.type === 'item' && target.classList.contains('item-wrapper')) {
+                if (dragSource.catIdx === parseInt(target.getAttribute('data-cat-idx'))) {
+                    target.classList.add('drag-over');
+                }
+            }
+        }
+
+        function onDragOver(e) {
+            e.preventDefault();
+            const target = e.currentTarget;
+            if (!dragSource) return;
+
+            // イベントの伝達を制御（商品の上ならフォルダに教えない）
+            if (dragSource.type === 'item' && target.classList.contains('item-wrapper')) {
+                e.stopPropagation();
+            }
+
+            // カテゴリの並べ替え：カテゴリカードのみに線を出す
+            if (dragSource.type === 'category' && target.classList.contains('category-card')) {
+                target.classList.add('drag-over');
+            }
+            // 商品の並べ替え：同じカテゴリ内の商品のみに線を出す
+            else if (dragSource.type === 'item' && target.classList.contains('item-wrapper')) {
+                if (dragSource.catIdx === parseInt(target.getAttribute('data-cat-idx'))) {
+                    target.classList.add('drag-over');
+                }
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+
+        function onDrop(e, targetType, targetCatIdx, targetItemIdx = null) {
+            e.stopPropagation(); e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            if (!dragSource) return;
+
+            // カテゴリの並べ替え
+            if (dragSource.type === 'category' && targetType === 'category') {
+                const item = masterData.splice(dragSource.catIdx, 1)[0];
+                masterData.splice(targetCatIdx, 0, item);
+            }
+            // 商品の並べ替え（※同じカテゴリ内限定）
+            else if (dragSource.type === 'item') {
+                if (dragSource.catIdx === targetCatIdx) {
+                    const category = masterData[targetCatIdx];
+                    const item = category.items.splice(dragSource.itemIdx, 1)[0];
+
+                    if (targetType === 'item') {
+                        // 指定した商品の位置（前）に挿入
+                        category.items.splice(targetItemIdx, 0, item);
+                    } else {
+                        // フォルダ自体に落とした場合は末尾へ
+                        category.items.push(item);
+                    }
+                }
+            }
+
+            saveAll();
+            renderCategories();
+            dragSource = null;
+        }
+
+        function toggleCategory(id) {
+            const sid = String(id);
+            if (openCategoryIds.includes(sid)) openCategoryIds = openCategoryIds.filter(cid => cid !== sid);
+            else openCategoryIds.push(sid);
+            renderCategories();
+        }
+
+        function addItem(name) {
+            const existing = shoppingList.find(i => i.name === name);
+            if (existing) existing.count++; else shoppingList.push({ name, count: 1, memo: '' });
+            saveAll();
+            renderShoppingList();
+            renderCategories(); // 色を即座に変えるために追加
+        }
+
+        function updateCount(name, delta) {
+            const item = shoppingList.find(i => i.name === name); if (!item) return;
+            item.count += delta; if (item.count <= 0) shoppingList = shoppingList.filter(i => i.name !== name);
+            saveAll();
+            renderShoppingList();
+            renderCategories(); // 数量0で削除された時に色を消すために追加
+        }
+
+        function updateItemMemo(name, m) { const item = shoppingList.find(i => i.name === name); if (item) { item.memo = m; saveAll(); } }
+        function clearList() {
+            if (confirm("リストを全削除しますか？")) {
+                shoppingList = [];
+                saveAll();
+                renderShoppingList();
+                renderCategories(); // 商品選択の色を消すために必ず呼ぶ
+            }
+        }
+
+        function resetToDefaults() {
+            if (confirm("すべてのデータを消去して、アプリを初期状態（最新の商品リスト）に戻しますか？\n※自分で追加したカテゴリや商品もすべて消えます。")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function renderShoppingList() {
+            const container = document.getElementById('shopping-list');
+            if (shoppingList.length === 0) { container.innerHTML = '<p style="text-align:center; opacity:0.5;">リストは空です</p>'; return; }
+            container.innerHTML = shoppingList.map(item => `
+                <div class="shopping-item">
+                    <span class="item-name" title="${item.name}">${item.name}</span>
+                    <input type="text" class="item-memo-input" placeholder="詳細メモ..." value="${item.memo || ''}" onchange="updateItemMemo('${item.name}', this.value)">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button class="count-btn" onclick="updateCount('${item.name}', -1)">−</button>
+                        <span class="count-display">${item.count}</span>
+                        <button class="count-btn" onclick="updateCount('${item.name}', 1)">＋</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCategoryName(id, n) { const cat = masterData.find(c => c.id === id); if (cat) cat.name = n; saveAll(); }
+        function updateItemName(cid, idx, n) { const cat = masterData.find(c => String(c.id) === String(cid)); if (cat) { cat.items[idx] = n; saveAll(); } }
+        function addCategory() { const n = prompt("カテゴリ名"); if (n) { const id = Date.now().toString(); masterData.push({ id, name: n, items: [] }); openCategoryIds.push(id); saveAll(); renderCategories(); } }
+        function deleteCategory(id) { if (confirm("削除しますか？")) { masterData = masterData.filter(c => String(c.id) !== String(id)); saveAll(); renderCategories(); } }
+        function addItemToCategory(id) { const n = prompt("商品名"); if (n) { const c = masterData.find(cat => String(cat.id) === String(id)); if (c) { c.items.push(n); saveAll(); renderCategories(); } } }
+        function deleteItem(cid, name) { const c = masterData.find(cat => String(cat.id) === String(cid)); if (c) { c.items = c.items.filter(i => i !== name); saveAll(); renderCategories(); } }
+
+        async function shareList() {
+            const dateStr = updateDate();
+            const generalMemo = document.getElementById('general-memo').value;
+            let text = `【${dateStr}の買い物リスト】\n\n`;
+            if (shoppingList.length === 0) text += "（空）\n";
+            else shoppingList.forEach(i => text += `・${i.name} x${i.count}${i.memo ? ` (${i.memo})` : ""}\n`);
+            if (referenceUrls.length > 0) text += `\n【参考】\n${referenceUrls.join('\n')}\n`;
+            if (generalMemo) text += `\n【メモ】\n${generalMemo}`;
+
+            if (navigator.share) {
+                try { await navigator.share({ title: '買い物リスト', text: text }); } catch (err) { }
+            } else {
+                const dummy = document.createElement('textarea'); document.body.appendChild(dummy); dummy.value = text; dummy.select(); document.execCommand('copy'); document.body.removeChild(dummy); alert("コピーしました！");
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
